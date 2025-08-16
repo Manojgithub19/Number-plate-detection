@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Plate Detection System</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            <h1 class="title">Number Plate Detection</h1>
+            <p class="subtitle">Real-time vehicle number plate detection and tracking system using advanced computer vision</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3>Live Detection</h3>
+                    <p>Real-time number plate detection using webcam</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Time Tracking</h3>
+                    <p>Precise timestamp for each detection</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>History Log</h3>
+                    <p>Complete record of all detections</p>
+                </div>
+            </div>
+
+            <div class="detection-area">
+                <div class="video-container">
+                    <div id="video-feed">
+                        <img src="placeholder.jpg" alt="Video Feed" id="webcam-feed">
+                    </div>
+                </div>
+
+                <div class="detection-log">
+                    <h3>Detection History</h3>
+                    <div class="log-container" id="detection-history">
+                        <!-- Detection entries will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="startBtn" class="btn start-btn">
+                    <span class="btn-icon">▶</span>
+                    Start Detection
+                </button>
+                <button id="stopBtn" class="btn stop-btn" disabled>
+                    <span class="btn-icon">⬛</span>
+                    Stop Detection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to add a new detection entry
+        function addDetection(plateNumber, timestamp) {
+            const historyContainer = document.getElementById('detection-history');
+            const entry = document.createElement('div');
+            entry.className = 'detection-entry';
+            entry.innerHTML = `
+                <div class="entry-time">${timestamp}</div>
+                <div class="entry-plate">${plateNumber}</div>
+            `;
+            historyContainer.insertBefore(entry, historyContainer.firstChild);
+        }
+
+        // Example detection entries
+        addDetection('KA01MJ1234', '2024-03-14 10:30:15');
+        addDetection('TN02AB5678', '2024-03-14 10:29:45');
+
+        // Button controls
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+
+        startBtn.addEventListener('click', () => {
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            // Add your start detection logic here
+        });
+
+        stopBtn.addEventListener('click', () => {
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            // Add your stop detection logic here
+        });
+    </script>
+</body>
+</html> 

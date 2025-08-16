@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Plate Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            <h1 class="title">Number Plate Detection</h1>
+            <p class="subtitle">Real-time vehicle number plate detection system</p>
+
+            <div class="detection-area">
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed') }}" alt="Video Feed" id="webcam-feed">
+                </div>
+
+                <div class="detection-log">
+                    <div class="log-header">
+                        <h3>Detection History</h3>
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="Search plates...">
+                            <button id="searchBtn" class="btn search-btn">
+                                <span class="btn-icon">🔍</span>
+                                Search
+                            </button>
+                        </div>
+                        <div class="header-controls">
+                            <button id="clearBtn" class="btn clear-btn">
+                                <span class="btn-icon">🗑️</span>
+                                Clear
+                            </button>
+                            <button id="startBtn" class="btn start-btn">
+                                <span class="btn-icon">▶</span>
+                                Start
+                            </button>
+                            <button id="stopBtn" class="btn stop-btn" disabled>
+                                <span class="btn-icon">⬛</span>
+                                Stop
+                            </button>
+                        </div>
+                    </div>
+                    <div class="log-container" id="detection-history">
+                        <!-- Detection entries will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        const historyContainer = document.getElementById('detection-history');
+        let isDetecting = false;
+        let detectionInterval;
+
+        function addDetection(plateNumber, timestamp) {
+            const entry = document.createElement('div');
+            entry.className = 'detection-entry';
+            entry.innerHTML = `
+                <div class="entry-plate">${plateNumber}</div>
+                <div class="entry-time">${timestamp}</div>
+            `;
+            historyContainer.insertBefore(entry, historyContainer.firstChild);
+        }
+
+        function updateDetections(searchQuery = '') {
+            const url = searchQuery ? 
+                `/get_detections?search=${encodeURIComponent(searchQuery)}` :
+                '/get_detections';
+                
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    historyContainer.innerHTML = '';
+                    data.forEach(detection => {
+                        addDetection(detection.plate, detection.timestamp);
+                    });
+                });
+        }
+
+        searchBtn.addEventListener('click', () => {
+            updateDetections(searchInput.value.trim());
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                updateDetections(searchInput.value.trim());
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            fetch('/start_detection')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        startBtn.disabled = true;
+                        stopBtn.disabled = false;
+                        isDetecting = true;
+                        detectionInterval = setInterval(() => updateDetections(), 1000);
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                });
+        });
+
+        stopBtn.addEventListener('click', () => {
+            fetch('/stop_detection')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        startBtn.disabled = false;
+                        stopBtn.disabled = true;
+                        isDetecting = false;
+                        clearInterval(detectionInterval);
+                    }
+                });
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all detection history?')) {
+                fetch('/clear_detections')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            historyContainer.innerHTML = '';
+                            searchInput.value = '';
+                        }
+                    });
+            }
+        });
+
+        // Initial load of detections
+        updateDetections();
+    </script>
+</body>
+</html> 
